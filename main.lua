@@ -30,13 +30,44 @@ end
 return s
 end
 
+local STORE_MODEL_KEY = "selected_model"
+local FALLBACK_MODELS = { "deepseek-flash", "deepseek-v4-pro" }
+
 local function settings()
 return jarvis.settings or {}
 end
 
+local function stored_model()
+if type(jarvis.store) ~= "table" then
+return nil
+end
+local ok, value = pcall(jarvis.store.get, STORE_MODEL_KEY)
+if ok then
+return deepseek_model(value)
+end
+return nil
+end
+
+local function save_model(name)
+if type(jarvis.store) ~= "table" then
+return false
+end
+local ok = pcall(jarvis.store.set, STORE_MODEL_KEY, name)
+return ok
+end
+
+local function default_model(cfg)
+return stored_model() or deepseek_model((cfg or settings()).model) or DEFAULT_MODEL
+end
+
 local function refresh_status(cfg)
-local key = trim((cfg or settings()).api_key)
-jarvis.status(key ~= "" and "Готов" or "Укажите API-ключ DeepSeek")
+local c = cfg or settings()
+local key = trim(c.api_key)
+if key == "" then
+jarvis.status("Укажите API-ключ DeepSeek")
+else
+jarvis.status("Готов · " .. default_model(c))
+end
 end
 
 -- Один запрос к API. Возвращает response, decoded, network_error.
@@ -106,10 +137,7 @@ if #models > 0 then
 parts[#parts + 1] = "Модели: " .. table.concat(models, ", ", 1, math.min(#models, 5)) .. "."
 end
 
-local configured = trim(cfg.model)
-if configured == "" then
-configured = DEFAULT_MODEL
-end
+local configured = default_model(cfg)
 local present = false
 for _, id in ipairs(models) do
 if id == configured then
@@ -145,6 +173,84 @@ end
 return message
 end
 
+local function available_models(key)
+local models = {}
+if key ~= "" then
+local response, data = api_request(key, "GET", "/models", MODELS_TIMEOUT_MS)
+if type(response) == "table" and response.ok and type(data) == "table" and type(data.data) == "table" then
+for _, item in ipairs(data.data) do
+if type(item) == "table" and type(item.id) == "string" and deepseek_model(item.id) then
+models[#models + 1] = item.id
+end
+end
+end
+end
+if #models == 0 then
+for _, id in ipairs(FALLBACK_MODELS) do
+models[#models + 1] = id
+end
+end
+local seen, out = {}, {}
+for _, id in ipairs(models) do
+if not seen[id] then
+seen[id] = true
+out[#out + 1] = id
+end
+end
+return out
+end
+
+local function select_model(req)
+local step = trim(type(req) == "table" and req.step or "")
+local value = trim(type(req) == "table" and req.value or "")
+if step == "model" then
+local chosen = deepseek_model(value)
+if not chosen then
+return { message = "Не удалось выбрать модель: допустимы модели DeepSeek (например, deepseek-flash или deepseek-v4-pro)." }
+end
+if not save_model(chosen) then
+return { message = "Не удалось сохранить выбранную модель в хранилище плагина." }
+end
+refresh_status()
+return { message = "Выбрана модель DeepSeek: " .. chosen .. ". Она используется в плагине, если в профиле ассистента не указана другая модель DeepSeek." }
+end
+
+local cfg = settings()
+local key = trim(cfg.api_key)
+if key == "" then
+return { message = "Сначала укажите API-ключ DeepSeek в настройках плагина." }
+end
+
+local models = available_models(key)
+local current = default_model(cfg)
+local function option_for(id)
+return { value = id, label = id == current and (id .. " (сейчас)") or id }
+end
+local options = {}
+local has_current = false
+for _, id in ipairs(models) do
+if id == current then
+has_current = true
+break
+end
+end
+if has_current then
+options[#options + 1] = option_for(current)
+end
+for _, id in ipairs(models) do
+if id ~= current then
+options[#options + 1] = option_for(id)
+end
+end
+if #options == 0 then
+options[1] = option_for(DEFAULT_MODEL)
+end
+return {
+message = "Текущая модель: " .. current .. ". Выберите модель DeepSeek для ответов и поручений:",
+prompt = { step = "model", type = "select", label = "Модель DeepSeek", options = options },
+}
+end
+
 return {
 init = function()
 refresh_status()
@@ -163,7 +269,7 @@ end
 
 -- В живых режимах ядро может передать в request.model имя голосовой модели
 -- (например, gpt-live-...). Для DeepSeek принимаем только модели deepseek-*.
-local model = deepseek_model(request.model) or deepseek_model(cfg.model) or DEFAULT_MODEL
+local model = deepseek_model(request.model) or stored_model() or deepseek_model(cfg.model) or DEFAULT_MODEL
 
 local payload = {
 model = model,
@@ -233,6 +339,9 @@ panel_action = function(req)
 local action = trim(type(req) == "table" and req.action or "")
 if action == "check" then
 return { message = check_connection() }
+end
+if action == "select-model" then
+return select_model(req)
 end
 error("Неизвестное действие: " .. tostring(action))
 end,

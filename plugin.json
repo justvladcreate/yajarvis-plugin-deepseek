@@ -1,8 +1,8 @@
 {
   "id": "lua-deepseek",
-  "name": "Помощник DeepSeek",
-  "version": "1.1.4",
-  "description": "DeepSeek как альтернативный помощник (текстовая LLM) в YaJarvis: свой API-ключ вместо встроенных провайдеров, инструменты и проверка ключа.",
+  "name": "DeepSeek",
+  "version": "1.2.0",
+  "description": "DeepSeek API — текстовая модель для YaJarvis: альтернативный помощник по своему API-ключу вместо встроенных провайдеров, инструменты, выбор модели и проверка ключа.",
   "author": "justvladcreate",
   "homepage": "https://github.com/justvladcreate/yajarvis-plugin-deepseek",
   "kind": "lua",
@@ -12,7 +12,7 @@
   "icon": "cloud",
   "provides": ["llm"],
   "min_core": "0.10.5",
-  "permissions": ["network"],
+  "permissions": ["network", "storage"],
   "network_allow": ["api.deepseek.com"],
   "settings": [
     {
@@ -20,20 +20,24 @@
       "label": "API-ключ DeepSeek",
       "type": "password",
       "required": true,
-      "hint": "Создайте ключ в консоли DeepSeek: https://platform.deepseek.com/api_keys. Ключ хранится на колонке и отправляется только на api.deepseek.com. После ввода нажмите «Проверить ключ и API» в карточке плагина."
+      "hint": "Создайте ключ в консоли DeepSeek: https://platform.deepseek.com/api_keys. Ключ хранится на колонке и отправляется только на api.deepseek.com. После ввода нажмите «Проверить ключ и баланс DeepSeek» в карточке плагина."
     },
     {
       "key": "model",
       "label": "Модель по умолчанию",
       "type": "text",
       "default": "deepseek-flash",
-      "hint": "deepseek-flash (быстрее, поддерживает инструменты) или deepseek-v4-pro (сложные задачи). Если в профиле ассистента модель не указана, используется эта."
+      "hint": "deepseek-flash (быстрее, поддерживает инструменты) или deepseek-v4-pro (сложные задачи). Используется, если модель не выбрана кнопкой «Выбрать модель DeepSeek» и не указана в профиле ассистента."
     }
   ],
   "actions": [
     {
+      "id": "select-model",
+      "label": "Выбрать модель DeepSeek"
+    },
+    {
       "id": "check",
-      "label": "Проверить ключ и API"
+      "label": "Проверить ключ и баланс DeepSeek"
     }
   ]
 }
