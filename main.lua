@@ -10,6 +10,14 @@ local function trim(s)
 return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
+local function deepseek_model(name)
+name = trim(name)
+if name:match("^deepseek%-[%w%.%-_]+$") then
+return name
+end
+return nil
+end
+
 local function short(s, n)
 s = tostring(s or ""):gsub("%s+", " ")
 local len = utf8.len(s)
@@ -153,13 +161,9 @@ if key == "" then
 error("Укажите API-ключ DeepSeek в настройках плагина")
 end
 
-local model = trim(request.model)
-if model == "" then
-model = trim(cfg.model)
-end
-if model == "" then
-model = DEFAULT_MODEL
-end
+-- В живых режимах ядро может передать в request.model имя голосовой модели
+-- (например, gpt-live-...). Для DeepSeek принимаем только модели deepseek-*.
+local model = deepseek_model(request.model) or deepseek_model(cfg.model) or DEFAULT_MODEL
 
 local payload = {
 model = model,
