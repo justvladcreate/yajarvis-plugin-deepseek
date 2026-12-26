@@ -27,4 +27,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/jarvis-plugin.zip dist/SHA256SUMS --title "$GITHUB_REF_NAME" --notes "Плагин DeepSeek для YaJarvis — DeepSeek API как альтернативная текстовая модель (LLM), выбор модели и проверка ключа."
+        run: gh release create "$GITHUB_REF_NAME" dist/jarvis-plugin.zip dist/SHA256SUMS --title "$GITHUB_REF_NAME" --notes "Плагин DeepSeek для YaJarvis — DeepSeek API как основная текстовая модель (LLM) в режиме «Свой пайплайн (STT → LLM → TTS)»: выбор модели и проверка ключа."

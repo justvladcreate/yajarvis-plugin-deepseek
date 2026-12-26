@@ -1,8 +1,8 @@
 {
   "id": "lua-deepseek",
   "name": "DeepSeek",
-  "version": "1.2.0",
-  "description": "DeepSeek API — текстовая модель для YaJarvis: альтернативный помощник по своему API-ключу вместо встроенных провайдеров, инструменты, выбор модели и проверка ключа.",
+  "version": "1.3.0",
+  "description": "DeepSeek API — текстовая модель для режима «Свой пайплайн (STT → LLM → TTS)» (и только для него): выберите DeepSeek на шаге «2. Текстовая модель (LLM)», и он станет основным мозгом диалога. Инструменты, выбор модели, проверка ключа. В живых режимах (Gemini Live и др.) DeepSeek не заменяет голосовой движок.",
   "author": "justvladcreate",
   "homepage": "https://github.com/justvladcreate/yajarvis-plugin-deepseek",
   "kind": "lua",
@@ -20,17 +20,21 @@
       "label": "API-ключ DeepSeek",
       "type": "password",
       "required": true,
-      "hint": "Создайте ключ в консоли DeepSeek: https://platform.deepseek.com/api_keys. Ключ хранится на колонке и отправляется только на api.deepseek.com. После ввода нажмите «Проверить ключ и баланс DeepSeek» в карточке плагина."
+      "hint": "Создайте ключ в консоли DeepSeek: https://platform.deepseek.com/api_keys. Ключ хранится на колонке и отправляется только на api.deepseek.com. После ввода нажмите «Проверить ключ и баланс DeepSeek». Чтобы DeepSeek стал основным мозгом, выберите его в профиле ассистента → «Свой пайплайн (STT → LLM → TTS)» → «2. Текстовая модель (LLM)»."
     },
     {
       "key": "model",
       "label": "Модель по умолчанию",
       "type": "text",
       "default": "deepseek-flash",
-      "hint": "deepseek-flash (быстрее, поддерживает инструменты) или deepseek-v4-pro (сложные задачи). Используется, если модель не выбрана кнопкой «Выбрать модель DeepSeek» и не указана в профиле ассистента."
+      "hint": "deepseek-flash (быстрее, поддерживает инструменты) или deepseek-v4-pro (сложные задачи). Используется в «Своём пайплайне», если модель не выбрана кнопкой «Выбрать модель DeepSeek» и не указана в поле «Модель (необязательно)» профиля."
     }
   ],
   "actions": [
+    {
+      "id": "how-to",
+      "label": "Как включить в «Своём пайплайне»"
+    },
     {
       "id": "select-model",
       "label": "Выбрать модель DeepSeek"

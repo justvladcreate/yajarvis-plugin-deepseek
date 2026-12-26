@@ -1,10 +1,13 @@
 -- DeepSeek: текстовая модель (LLM) для YaJarvis через официальный API.
--- Плагин даёт только текстовую модель (provides = "llm"); голосовые движки не затрагивает.
+-- Плагин собран для режима «Свой пайплайн (STT → LLM → TTS)»: там DeepSeek —
+-- основной мозг диалога на шаге LLM, а STT и TTS только слушают и озвучивают.
+-- Даёт только текстовую модель (provides = "llm"); голосовые движки не затрагивает.
 local API_BASE = "https://api.deepseek.com"
 local DEFAULT_MODEL = "deepseek-flash"
 local MODELS_TIMEOUT_MS = 9000
 local BALANCE_TIMEOUT_MS = 7000
 local MAX_MESSAGE = 480
+local HOW_TO_MESSAGE = "DeepSeek собран для режима «Свой пайплайн (STT → LLM → TTS)». Откройте профиль ассистента → вкладка «Модель» → выберите «Свой пайплайн (STT → LLM → TTS)». В поле «2. Текстовая модель (LLM)» выберите DeepSeek. Для STT и TTS выберите провайдеров там же: встроенные ElevenLabs/OpenAI или плагины. В живых режимах (Gemini Live, GPT-Live, Grok Voice, ElevenLabs) DeepSeek не заменяет голосовой движок."
 
 local function trim(s)
 return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
@@ -66,7 +69,7 @@ local key = trim(c.api_key)
 if key == "" then
 jarvis.status("Укажите API-ключ DeepSeek")
 else
-jarvis.status("Готов · " .. default_model(c))
+jarvis.status("Готов · " .. default_model(c) .. " · Свой пайплайн")
 end
 end
 
@@ -166,6 +169,8 @@ end
 end
 end
 
+parts[#parts + 1] = "DeepSeek становится основным мозгом только в режиме «Свой пайплайн (STT → LLM → TTS)» — выберите его на шаге «2. Текстовая модель (LLM)»."
+
 local message = table.concat(parts, " ")
 if #message > MAX_MESSAGE then
 message = short(message, MAX_MESSAGE)
@@ -212,13 +217,13 @@ if not save_model(chosen) then
 return { message = "Не удалось сохранить выбранную модель в хранилище плагина." }
 end
 refresh_status()
-return { message = "Выбрана модель DeepSeek: " .. chosen .. ". Она используется в плагине, если в профиле ассистента не указана другая модель DeepSeek." }
+return { message = "Выбрана модель DeepSeek: " .. chosen .. ". Она применяется в «Своём пайплайне (STT → LLM → TTS)» на шаге LLM, если в профиле не указана другая модель DeepSeek." }
 end
 
 local cfg = settings()
 local key = trim(cfg.api_key)
 if key == "" then
-return { message = "Сначала укажите API-ключ DeepSeek в настройках плагина." }
+return { message = "Сначала укажите API-ключ DeepSeek в настройках плагина. Плагин собран для режима «Свой пайплайн (STT → LLM → TTS)»." }
 end
 
 local models = available_models(key)
@@ -246,7 +251,7 @@ if #options == 0 then
 options[1] = option_for(DEFAULT_MODEL)
 end
 return {
-message = "Текущая модель: " .. current .. ". Выберите модель DeepSeek для ответов и поручений:",
+message = "Текущая модель: " .. current .. ". Выберите модель DeepSeek для «Своего пайплайна (STT → LLM → TTS)»:",
 prompt = { step = "model", type = "select", label = "Модель DeepSeek", options = options },
 }
 end
@@ -267,8 +272,10 @@ if key == "" then
 error("Укажите API-ключ DeepSeek в настройках плагина")
 end
 
--- В живых режимах ядро может передать в request.model имя голосовой модели
--- (например, gpt-live-...). Для DeepSeek принимаем только модели deepseek-*.
+-- Плагин собран для «Своего пайплайна», но если его всё же выбрали как
+-- текстовую модель в живом режиме, ядро может передать в request.model имя
+-- голосовой модели (например, gpt-live-...). Для DeepSeek принимаем только
+-- модели deepseek-*.
 local model = deepseek_model(request.model) or stored_model() or deepseek_model(cfg.model) or DEFAULT_MODEL
 
 local payload = {
@@ -337,6 +344,9 @@ end,
 
 panel_action = function(req)
 local action = trim(type(req) == "table" and req.action or "")
+if action == "how-to" then
+return { message = HOW_TO_MESSAGE }
+end
 if action == "check" then
 return { message = check_connection() }
 end
