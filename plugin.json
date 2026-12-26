@@ -1,8 +1,8 @@
 {
   "id": "lua-deepseek",
   "name": "DeepSeek (Lua)",
-  "version": "1.1.1",
-  "description": "Текстовая модель DeepSeek (deepseek-flash / deepseek-v4-pro) через официальный API: поддержка инструментов, проверка ключа и баланса.",
+  "version": "1.1.2",
+  "description": "DeepSeek как альтернативный помощник (текстовая LLM) в YaJarvis: свой API-ключ вместо встроенных провайдеров, инструменты и проверка ключа.",
   "author": "justvladcreate",
   "homepage": "https://github.com/justvladcreate/yajarvis-plugin-deepseek",
   "kind": "lua",

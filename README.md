@@ -1,13 +1,18 @@
 # DeepSeek (Lua)
 
-**Плагин сообщества [YaJarvis](https://github.com/newfpv/YaJarvis)** · Lua · v1.1.1
+**Плагин сообщества [YaJarvis](https://github.com/newfpv/YaJarvis)** · Lua · v1.1.2
 
-Текстовая модель DeepSeek через официальный API: для переписки, поиска музыки и поручений.
-Голосовые движки не затрагивает — это именно «мозг» (LLM), а не голосовой помощник.
+**DeepSeek как альтернативный помощник (текстовая LLM) для YaJarvis.** Плагин позволяет подключить другого «мозга» — DeepSeek по собственному API-ключу — вместо встроенных провайдеров: OpenAI, Google Gemini, xAI Grok и ChatGPT.
 
 [![release](https://img.shields.io/github/v/release/justvladcreate/yajarvis-plugin-deepseek?color=23232e&labelColor=14141b&style=flat-square)](https://github.com/justvladcreate/yajarvis-plugin-deepseek/releases/latest)
 [![build](https://img.shields.io/github/actions/workflow/status/justvladcreate/yajarvis-plugin-deepseek/release.yml?label=build&color=23232e&labelColor=14141b&style=flat-square)](https://github.com/justvladcreate/yajarvis-plugin-deepseek/actions)
 [![license](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+
+## Зачем это нужно
+
+В YaJarvis уже есть несколько вариантов текстовой модели: OpenAI, Google Gemini, xAI Grok и ChatGPT по подписке. Этот плагин добавляет ещё один — **DeepSeek**. Вы вставляете свой API-ключ DeepSeek, выбираете плагин как текстовую модель в профиле ассистента и получаете другого помощника вместо имеющихся.
+
+Плагин не заменяет голосовой движок и не создаёт отдельного голосового ассистента: он даёт именно **текстовую модель (LLM)**. Голосовой разговор может остаться у Gemini Live / GPT-Live / Grok Voice / ElevenLabs, а DeepSeek будет отвечать в переписке и выполнять поручения; в «Своём пайплайне (STT → LLM → TTS)» DeepSeek занимает шаг LLM.
 
 ## Что умеет
 
@@ -18,7 +23,7 @@
 
 ## Где использовать
 
-Плагин добавляет только текстовую модель и выбирается в профиле ассистента:
+Плагин добавляет альтернативную текстовую модель и выбирается в профиле ассистента:
 
 - **Gemini Live / GPT-Live / Grok Voice / ElevenLabs**: вкладка **Модель** → поле **«Текстовая модель из плагина»** → **DeepSeek (Lua)**. Голос остаётся у выбранного движка, а DeepSeek отвечает в переписке и выполняет поручения.
 - **Свой пайплайн (STT → LLM → TTS)**: поле **«2. Текстовая модель (LLM)»** → **DeepSeek (Lua)**. Поле «Модель (необязательно)» переопределяет модель из настроек плагина.
