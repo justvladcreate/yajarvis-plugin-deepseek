@@ -1,7 +1,7 @@
 {
   "id": "lua-deepseek",
   "name": "DeepSeek",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "DeepSeek API — текстовая модель для режима «Свой пайплайн (STT → LLM → TTS)» (и только для него): выберите DeepSeek на шаге «2. Текстовая модель (LLM)», и он станет основным мозгом диалога. Инструменты, выбор модели, проверка ключа. В живых режимах (Gemini Live и др.) DeepSeek не заменяет голосовой движок.",
   "author": "justvladcreate",
   "homepage": "https://github.com/justvladcreate/yajarvis-plugin-deepseek",
@@ -9,9 +9,9 @@
   "main": "main.lua",
   "api": 1,
   "category": "assistant",
-  "icon": "cloud",
+  "icon": "icon.svg",
   "provides": ["llm"],
-  "min_core": "0.10.5",
+  "min_core": "0.11.2",
   "permissions": ["network", "storage"],
   "network_allow": ["api.deepseek.com"],
   "settings": [
