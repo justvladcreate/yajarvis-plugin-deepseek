@@ -1,0 +1,39 @@
+{
+  "id": "lua-deepseek",
+  "name": "DeepSeek (Lua)",
+  "version": "1.1.1",
+  "description": "Текстовая модель DeepSeek (deepseek-flash / deepseek-v4-pro) через официальный API: поддержка инструментов, проверка ключа и баланса.",
+  "author": "justvladcreate",
+  "homepage": "https://github.com/justvladcreate/yajarvis-plugin-deepseek",
+  "kind": "lua",
+  "main": "main.lua",
+  "api": 1,
+  "category": "assistant",
+  "icon": "cloud",
+  "provides": ["llm"],
+  "min_core": "0.10.5",
+  "permissions": ["network"],
+  "network_allow": ["api.deepseek.com"],
+  "settings": [
+    {
+      "key": "api_key",
+      "label": "API-ключ DeepSeek",
+      "type": "password",
+      "required": true,
+      "hint": "Создайте ключ в консоли DeepSeek: https://platform.deepseek.com/api_keys. Ключ хранится на колонке и отправляется только на api.deepseek.com. После ввода нажмите «Проверить ключ и API» в карточке плагина."
+    },
+    {
+      "key": "model",
+      "label": "Модель по умолчанию",
+      "type": "text",
+      "default": "deepseek-flash",
+      "hint": "deepseek-flash (быстрее, поддерживает инструменты) или deepseek-v4-pro (сложные задачи). Если в профиле ассистента модель не указана, используется эта."
+    }
+  ],
+  "actions": [
+    {
+      "id": "check",
+      "label": "Проверить ключ и API"
+    }
+  ]
+}
